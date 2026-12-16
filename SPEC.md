@@ -33,8 +33,8 @@ This creates three costs for the customer:
    checked further, so a second problem on the same record appears only on the
    next resync.
 
-In the prototype's simulated batch of 42 records, a naive sync took **4 rounds and
-40 error messages** to reach a clean state. 17 of the 28 first-round errors were
+In the prototype's simulated batch of 46 records, a naive sync took **4 rounds and
+42 error messages** to reach a clean state. 18 of the 30 first-round errors were
 order-only or cascade errors, not data problems.
 
 ## 2. Goal
