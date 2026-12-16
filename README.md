@@ -24,7 +24,7 @@ subcontract isn't synced, and the subcontract fails because its vendor is missin
 |---|---|---|
 | When errors are found | After each failed sync | Before any sync |
 | Rounds to a clean batch | 4 | 1 |
-| Error messages shown | 40 | 0 (issues reported up front, fixes applied before sync) |
+| Error messages shown | 42 | 0 (issues reported up front, fixes applied before sync) |
 | Order-only noise | Reported as errors | Resolved by a dependency-ordered plan |
 | Records blocked by a parent | Each reported as a separate error | Traced to one root cause |
 | Free-text inconsistencies | Not detected | Flagged, then reviewed by Claude |
@@ -46,11 +46,13 @@ The code below is the prototype that validates the spec.
 
 ## Quick start
 
+**Live demo:** https://sync-preflight-mki9jwfanjxtryej869b2s.streamlit.app/
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # 46 tests should pass
+python -m pytest -q                # 44 tests should pass
 streamlit run app.py
 ```
 

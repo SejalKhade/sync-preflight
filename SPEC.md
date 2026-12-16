@@ -212,7 +212,7 @@ Every miss should be reviewed weekly: it is either a missing rule or a new edge 
 The prototype in this repository implements R1 to R12 and A1 on simulated data
 (46 records including timecards and employees):
 
-- Naive sync: 4 rounds, error messages in the first pass.
+- Naive sync: 4 rounds, 42 error messages.
 - Planned sync after fixing the reported blocks: 1 round, 0 errors (TC-19).
 - Results hold across random arrival orders (TC-20).
 - Employee dependency check (R12): TC-23 and TC-24.
