@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Sync Pre-Flight Checker",
-    "description": "Predicts Procore-to-Vista sync errors before a sync runs.\n\nPortfolio prototype built from Agave's public sync documentation on simulated data.\nNot affiliated with or endorsed by Agave.\n\n**Local server:** `uvicorn api:app --reload` → http://localhost:8000\n**Interactive docs:** http://localhost:8000/docs\n\nAll endpoints are read-only. The Claude review stage is activated by passing\nyour Anthropic API key in the `X-Anthropic-Key` header on `POST /preflight/run`.",
+    "description": "Predicts Procore-to-Vista sync errors before a sync runs.\n\nPortfolio prototype built from Agave's public sync documentation on simulated data.\nNot affiliated with or endorsed by Agave.\n\n**Local server:** `uvicorn api:app --reload` → http://localhost:8000\n**Interactive docs:** http://localhost:8000/docs\n\nAll 7 requests include pm.test assertions. Run with the Postman Collection Runner\nto use this as an API test suite (5 endpoints, 2 endpoints with two variants each).\n\nThe Claude review stage is activated by passing your Anthropic API key in the\n`X-Anthropic-Key` header on `POST /preflight/run`.",
     "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -24,6 +24,24 @@
       "item": [
         {
           "name": "GET /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"status field is ok\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(\"ok\");",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": {
@@ -51,6 +69,36 @@
       "item": [
         {
           "name": "GET /preflight/catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Returns at least one entry\", function () {",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Each entry has required fields\", function () {",
+                  "    var required = [\"code\", \"message\", \"applies_to\", \"kind\", \"origin\", \"source\"];",
+                  "    pm.response.json().forEach(function (item) {",
+                  "        required.forEach(function (field) {",
+                  "            pm.expect(item).to.have.property(field);",
+                  "        });",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": {
@@ -78,6 +126,36 @@
       "item": [
         {
           "name": "GET /preflight/batch – export order (default)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"record_count is 46\", function () {",
+                  "    pm.expect(pm.response.json().record_count).to.eql(46);",
+                  "});",
+                  "",
+                  "pm.test(\"ground_truth_issue_count is 24\", function () {",
+                  "    pm.expect(pm.response.json().ground_truth_issue_count).to.eql(24);",
+                  "});",
+                  "",
+                  "pm.test(\"arrival is export\", function () {",
+                  "    pm.expect(pm.response.json().arrival).to.eql(\"export\");",
+                  "});",
+                  "",
+                  "pm.test(\"records is a non-empty array\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.records).to.be.an(\"array\").with.length.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": {
@@ -104,6 +182,31 @@
         },
         {
           "name": "GET /preflight/batch – random order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"record_count is 46\", function () {",
+                  "    pm.expect(pm.response.json().record_count).to.eql(46);",
+                  "});",
+                  "",
+                  "pm.test(\"arrival is random\", function () {",
+                  "    pm.expect(pm.response.json().arrival).to.eql(\"random\");",
+                  "});",
+                  "",
+                  "pm.test(\"records is a non-empty array\", function () {",
+                  "    pm.expect(pm.response.json().records).to.be.an(\"array\").with.length.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": {
@@ -126,6 +229,38 @@
       "item": [
         {
           "name": "GET /preflight/issues",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"issues is an array\", function () {",
+                  "    pm.expect(pm.response.json().issues).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"sync_plan is an array\", function () {",
+                  "    pm.expect(pm.response.json().sync_plan).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"candidates_for_review is an array\", function () {",
+                  "    pm.expect(pm.response.json().candidates_for_review).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has all required top-level fields\", function () {",
+                  "    var body = pm.response.json();",
+                  "    [\"seed\", \"arrival\", \"issues\", \"blocked\", \"sync_plan\", \"unplanned\", \"candidates_for_review\"].forEach(function (f) {",
+                  "        pm.expect(body).to.have.property(f);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": {
@@ -152,6 +287,39 @@
         },
         {
           "name": "POST /preflight/run – rules only (no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"naive_rounds is 4\", function () {",
+                  "    pm.expect(pm.response.json().naive_rounds).to.eql(4);",
+                  "});",
+                  "",
+                  "pm.test(\"planned_rounds is 1\", function () {",
+                  "    pm.expect(pm.response.json().planned_rounds).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"planned_error_messages is 0\", function () {",
+                  "    pm.expect(pm.response.json().planned_error_messages).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"pipeline_b_recall is 1.0\", function () {",
+                  "    pm.expect(pm.response.json().pipeline_b_recall).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"claude_status is not run\", function () {",
+                  "    pm.expect(pm.response.json().claude_status).to.eql(\"not run\");",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "url": {
@@ -182,6 +350,39 @@
         },
         {
           "name": "POST /preflight/run – with Claude review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"naive_rounds is 4\", function () {",
+                  "    pm.expect(pm.response.json().naive_rounds).to.eql(4);",
+                  "});",
+                  "",
+                  "pm.test(\"planned_rounds is 1\", function () {",
+                  "    pm.expect(pm.response.json().planned_rounds).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"planned_error_messages is 0\", function () {",
+                  "    pm.expect(pm.response.json().planned_error_messages).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"pipeline_b_recall is 1.0\", function () {",
+                  "    pm.expect(pm.response.json().pipeline_b_recall).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"claude_status is completed\", function () {",
+                  "    pm.expect(pm.response.json().claude_status).to.eql(\"completed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "url": {

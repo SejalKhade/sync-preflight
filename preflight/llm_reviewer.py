@@ -94,7 +94,6 @@ def review_candidate(client, model, candidate, record):
         response = client.messages.create(
             model=model,
             max_tokens=500,
-            temperature=0,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": prompt}],
         )

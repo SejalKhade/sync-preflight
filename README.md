@@ -81,15 +81,17 @@ falls back to flagged, never clears an issue.
 | `/preflight/run` | POST | Full pipeline summary: rounds, error counts, precision, recall |
 
 Import `postman/sync-preflight.postman_collection.json` into Postman. Set the
-`base_url` collection variable to `http://localhost:8000`. All five requests
-include example responses captured from a live run.
+`base_url` collection variable to `http://localhost:8000`. All seven requests
+(5 endpoints, with `/preflight/batch` and `POST /preflight/run` each having two
+variants) include example responses and `pm.test` assertions — run the collection
+with the Postman runner to treat it as an API test suite.
 
 ## Documents
 
 | File | What it is |
 |---|---|
 | [SPEC.md](SPEC.md) | Engineer-ready spec: 12 rules, edge cases, acceptance criteria, 4-phase rollout, 6 monitoring metrics |
-| [TEST_PLAN.md](TEST_PLAN.md) | 26 test cases: 24 pass offline, 2 require `ANTHROPIC_API_KEY` |
+| [TEST_PLAN.md](TEST_PLAN.md) | 26 test cases, all passing (24 offline, 2 with `ANTHROPIC_API_KEY`) |
 | [INTEGRATION_NOTES.md](INTEGRATION_NOTES.md) | Procore-Vista sync behavior, all documented errors, every source linked |
 | [CUSTOMER_FEEDBACK.md](CUSTOMER_FEEDBACK.md) | Public signals, testable hypotheses, feedback synthesis plan |
 
@@ -98,7 +100,7 @@ include example responses captured from a live run.
 ```
 app.py                     Streamlit dashboard
 api.py                     FastAPI REST wrapper
-postman/                   Postman collection (5 requests, example responses)
+postman/                   Postman collection (7 requests, 5 endpoints, pm.test checks)
 preflight/
   error_catalog.py         13 checks: code, message, origin, source URL
   data_generator.py        46-record simulated batch + ground truth

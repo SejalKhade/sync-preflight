@@ -57,19 +57,19 @@ real Agave Sync behavior, and live Claude verdict quality (see "Pending").
 | TC-22 | Key handling | Run with an API key | Key does not appear anywhere in results or export | CLAUDE.md rule 5 | Pass |
 | TC-23 | Missing employee | TC-6003 references employee E199, which is not in Vista or the batch | One 0530 issue; TC-6003 excluded from the plan | R12 | Pass |
 | TC-24 | Order: employee | TC-6002 arrives before EMP-01, which defines employee E901 | No error on TC-6002; EMP-01 planned before TC-6002 | R10, E1 | Pass |
-| TC-17b | Claude clears PO number | API-2003 description has "PO 2052-114"; 2052 is a PO ref, not a job number | Claude returns not_issue; ADV-JOB candidate cleared | ADV-JOB rule | Requires ANTHROPIC_API_KEY |
-| TC-18b | Claude clears retainage | API-2010 description: "retainage of $1,200.00 withheld from gross billing of $12,000.00"; billed total equals amount | Claude returns not_issue; ADV-AMT candidate cleared | ADV-AMT rule | Requires ANTHROPIC_API_KEY |
+| TC-17b | Claude clears PO number | API-2003 description has "PO 2052-114"; 2052 is a PO ref, not a job number | Claude returns not_issue; ADV-JOB candidate cleared | ADV-JOB rule | Pass |
+| TC-18b | Claude clears retainage | API-2010 description: "retainage of $1,200.00 withheld from gross billing of $12,000.00"; billed total equals amount | Claude returns not_issue; ADV-AMT candidate cleared | ADV-AMT rule | Pass |
 
 ## Execution record
 
 | Date | Command | Result |
 |---|---|---|
 | 2026-12-16 | `python -m pytest -q` | 44 passed, 2 skipped (TC-17b and TC-18b skip without ANTHROPIC_API_KEY) |
-| — | `ANTHROPIC_API_KEY=... python -m pytest -q` | 46 passed, 0 skipped |
+| 2026-12-16 | `ANTHROPIC_API_KEY=... python -m pytest -q` | 46 passed, 0 skipped |
 
-To run TC-17b and TC-18b:
+To run the live Claude tests:
 ```bash
-ANTHROPIC_API_KEY=your_key python -m pytest tests/test_plan_cases.py::test_TC17b tests/test_plan_cases.py::test_TC18b -v
+ANTHROPIC_API_KEY=your_key python -m pytest tests/test_plan_cases.py -k "TC17b or TC18b" -v
 ```
 
 ## Pending
