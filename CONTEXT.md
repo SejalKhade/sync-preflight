@@ -106,6 +106,17 @@ quotes, quote coverage). Failures are counted as invalid output or unsupported
 claims. A rejected answer is discarded and the candidate stays flagged, so a
 hallucination can never clear a real issue.
 
+### SDK compatibility note
+
+The original `llm_reviewer.py` passed `temperature=0` to `client.messages.create()`.
+Anthropic SDK 1.x removed that parameter from the method signature. Every Claude
+call silently failed with a `TypeError`, the hallucination guard reported
+"invalid output", and the pipeline fell back to the rule-stage result for every
+candidate — meaning the Claude stage did nothing in any run before this was fixed.
+The parameter was removed in commit `06867ce`. Without an explicit temperature,
+Claude's answers can vary slightly between runs; TC-17b and TC-18b will usually
+pass but are not guaranteed on every execution.
+
 ### Metrics
 
 - Issue level (unit: record and issue code): precision, recall, F1.

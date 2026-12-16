@@ -64,9 +64,9 @@ activate the Claude review stage. Without a key, Pipeline B runs rule-stage only
 | Ordering (no error) | R10 | Any record whose parent is defined later in the batch |
 | Free-text advisory | ADV-JOB, ADV-AMT | Descriptions that may name a different job or amount |
 
-Each free-text candidate is reviewed by Claude at temperature 0. Every answer
-passes through a 7-point hallucination guard before it is used; a rejected answer
-falls back to flagged, never clears an issue.
+Each free-text candidate is reviewed by Claude. Every answer passes through a
+7-point hallucination guard before it is used; a rejected answer falls back to
+flagged, never clears an issue.
 
 ## REST API and Postman collection
 

@@ -82,7 +82,7 @@ with st.sidebar:
     use_claude = st.checkbox("Run Claude review", value=True,
                              help="Without a key, Pipeline B runs rules only.")
     st.markdown('<p class="subtle">Claude reviews only the free-text checks (ADV-JOB, ADV-AMT). '
-                'One call per candidate, temperature 0.</p>', unsafe_allow_html=True)
+                'One call per candidate.</p>', unsafe_allow_html=True)
     run = st.button("Run pipelines", type="primary", width="stretch")
 
 # ---------------------------------------------------------------- header

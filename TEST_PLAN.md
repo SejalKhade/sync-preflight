@@ -65,7 +65,7 @@ real Agave Sync behavior, and live Claude verdict quality (see "Pending").
 | Date | Command | Result |
 |---|---|---|
 | 2026-12-16 | `python -m pytest -q` | 44 passed, 2 skipped (TC-17b and TC-18b skip without ANTHROPIC_API_KEY) |
-| 2026-12-16 | `ANTHROPIC_API_KEY=... python -m pytest -q` | 46 passed, 0 skipped |
+| 2026-12-16 | `ANTHROPIC_API_KEY=... python -m pytest -q` | 46 passed, 0 skipped (model: claude-sonnet-5-5) |
 
 To run the live Claude tests:
 ```bash
@@ -85,3 +85,6 @@ ANTHROPIC_API_KEY=your_key python -m pytest tests/test_plan_cases.py -k "TC17b o
   them shows the rules are implemented as specified, not that the list is complete.
 - Simulated data cannot reproduce timing problems such as reference data changing
   between the check and the sync (E11).
+- TC-17b and TC-18b call the Anthropic API without a fixed temperature. Claude's
+  answers can vary between runs; both tests will usually pass but are not
+  guaranteed on every execution.
