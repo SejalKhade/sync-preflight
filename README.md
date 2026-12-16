@@ -38,7 +38,7 @@ every metric with its formula and actual numbers.
 | Document | What it is |
 |---|---|
 | [SPEC.md](SPEC.md) | Engineer-ready spec: problem, 12 rules, ordering, edge cases, acceptance criteria, 4-phase rollout, and monitoring |
-| [TEST_PLAN.md](TEST_PLAN.md) | 24 test cases with expected results, all executed against the prototype |
+| [TEST_PLAN.md](TEST_PLAN.md) | 26 test cases: 24 pass offline, 2 more run with `ANTHROPIC_API_KEY` |
 | [INTEGRATION_NOTES.md](INTEGRATION_NOTES.md) | Plain-English reference for Procore-Vista sync behavior and all documented errors, with sources |
 | [CUSTOMER_FEEDBACK.md](CUSTOMER_FEEDBACK.md) | Public signals, testable hypotheses, and a feedback synthesis plan |
 
@@ -52,7 +52,8 @@ The code below is the prototype that validates the spec.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # 44 tests should pass
+python -m pytest -q                # 44 pytest tests (offline)
+ANTHROPIC_API_KEY=sk-... python -m pytest -q  # 46 with live Claude tests
 streamlit run app.py               # dashboard at http://localhost:8501
 uvicorn api:app --reload           # REST API at http://localhost:8000
 ```

@@ -1,11 +1,15 @@
 """Executable version of TEST_PLAN.md. Each test name starts with its case ID."""
 
 import json
+import os
 import types
 
 import pytest
 
 from preflight import pipeline
+
+_HAS_KEY = bool(os.getenv("ANTHROPIC_API_KEY"))
+live = pytest.mark.skipif(not _HAS_KEY, reason="requires ANTHROPIC_API_KEY env var")
 
 
 @pytest.fixture(scope="module")
@@ -139,3 +143,41 @@ def test_TC23_employee_missing_everywhere_is_blocked(run):
 def test_TC24_employee_defined_in_batch_is_ordered_not_reported(run):
     assert not any(r == "TC-6002" and c == "0530" for r, c in issues(run))
     assert plan_pos(run)["EMP-01"] < plan_pos(run)["TC-6002"]
+
+
+# ---- live Claude tests (skipped offline; run with ANTHROPIC_API_KEY set) ----
+
+@live
+def test_TC17b_po_number_candidate_is_cleared_by_claude():
+    """API-2003 description contains 'PO 2052-114' — 2052 is a PO number, not a job
+    reference. Claude must return not_issue and the hallucination guard must accept it,
+    so the final_flag for API-2003:ADV-JOB is False (candidate cleared)."""
+    key = os.getenv("ANTHROPIC_API_KEY")
+    r = pipeline.run_all(seed=7, arrival="export", api_key=key,
+                         model="claude-sonnet-5-5", use_claude=True)
+    decision = next((d for d in r["decisions"]
+                     if d["record_id"] == "API-2003" and d["code"] == "ADV-JOB"), None)
+    assert decision is not None, "API-2003:ADV-JOB was not sent to Claude"
+    assert not decision["final_flag"], (
+        f"Expected API-2003:ADV-JOB to be cleared (not_issue). "
+        f"Status={decision['status']}, verdict={decision['verdict']}, "
+        f"basis={decision['basis']}"
+    )
+
+
+@live
+def test_TC18b_retainage_candidate_is_cleared_by_claude():
+    """API-2010 description says 'Retainage of $1,200.00 withheld from gross billing
+    of $12,000.00'. The billed total is $12,000.00 which equals the amount field.
+    Claude must return not_issue, so the final_flag for API-2010:ADV-AMT is False."""
+    key = os.getenv("ANTHROPIC_API_KEY")
+    r = pipeline.run_all(seed=7, arrival="export", api_key=key,
+                         model="claude-sonnet-5-5", use_claude=True)
+    decision = next((d for d in r["decisions"]
+                     if d["record_id"] == "API-2010" and d["code"] == "ADV-AMT"), None)
+    assert decision is not None, "API-2010:ADV-AMT was not sent to Claude"
+    assert not decision["final_flag"], (
+        f"Expected API-2010:ADV-AMT to be cleared (not_issue). "
+        f"Status={decision['status']}, verdict={decision['verdict']}, "
+        f"basis={decision['basis']}"
+    )
