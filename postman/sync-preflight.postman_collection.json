@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Sync Pre-Flight Checker",
+    "description": "Predicts Procore-to-Vista sync errors before a sync runs.\n\nPortfolio prototype built from Agave's public sync documentation on simulated data.\nNot affiliated with or endorsed by Agave.\n\n**Local server:** `uvicorn api:app --reload` → http://localhost:8000\n**Interactive docs:** http://localhost:8000/docs\n\nAll endpoints are read-only. The Claude review stage is activated by passing\nyour Anthropic API key in the `X-Anthropic-Key` header on `POST /preflight/run`.",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "anthropic_key",
+      "value": "",
+      "type": "string",
+      "description": "Optional. Paste your Anthropic API key here to activate the Claude review stage."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Returns 200 if the service is up."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\"status\": \"ok\"}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "GET /preflight/catalog",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/preflight/catalog",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "catalog"]
+            },
+            "description": "Returns all 13 checks this project runs: code, message, applies_to, kind (dependency / record / advisory), origin (documented / proposed), and source URL."
+          },
+          "response": [
+            {
+              "name": "200 OK – first two entries",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "[\n  {\n    \"code\": \"0504\",\n    \"message\": \"Associated AP Invoice is Not Synced\",\n    \"applies_to\": \"AP Payment\",\n    \"kind\": \"dependency\",\n    \"origin\": \"documented\",\n    \"source\": \"https://sync-docs.agaveapi.com/docs/category/troubleshooting-errors-3\",\n    \"note\": null\n  },\n  {\n    \"code\": \"0530\",\n    \"message\": \"Associated Employee is Not Synced\",\n    \"applies_to\": \"Timecard\",\n    \"kind\": \"dependency\",\n    \"origin\": \"documented\",\n    \"source\": \"https://sync-docs.agaveapi.com/docs/category/troubleshooting-errors-3\",\n    \"note\": null\n  }\n]",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Batch",
+      "item": [
+        {
+          "name": "GET /preflight/batch – export order (default)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/preflight/batch?seed=7&arrival=export",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "batch"],
+              "query": [
+                {"key": "seed", "value": "7"},
+                {"key": "arrival", "value": "export", "description": "Children before parents — worst case for a naive sync"}
+              ]
+            },
+            "description": "Returns all 46 simulated records, the Vista target state, and 24 planted ground-truth issues. seed=7, arrival=export is the default run used in the dashboard."
+          },
+          "response": [
+            {
+              "name": "200 OK – summary fields",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"seed\": 7,\n  \"arrival\": \"export\",\n  \"record_count\": 46,\n  \"ground_truth_issue_count\": 24,\n  \"records\": [\"...\"],\n  \"vista_state\": {\"vendors\": [\"V100\", \"...\"], \"employees\": [\"E100\", \"...\"], \"...\": \"...\"},\n  \"ground_truth\": [\"...\"]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "GET /preflight/batch – random order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/preflight/batch?seed=1&arrival=random",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "batch"],
+              "query": [
+                {"key": "seed", "value": "1"},
+                {"key": "arrival", "value": "random"}
+              ]
+            },
+            "description": "Same 46 records in a fully shuffled order. The pre-flight result (TC-20) holds across all seeds."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pre-flight",
+      "item": [
+        {
+          "name": "GET /preflight/issues",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/preflight/issues?seed=7&arrival=export",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "issues"],
+              "query": [
+                {"key": "seed", "value": "7"},
+                {"key": "arrival", "value": "export"}
+              ]
+            },
+            "description": "Runs only the deterministic rule stage (no naive sync, no Claude). Returns issues found, records blocked by a parent's issue, the dependency-ordered sync plan, and free-text candidates."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"seed\": 7,\n  \"arrival\": \"export\",\n  \"issues\": [\n    {\"record_id\": \"SC-1004\", \"code\": \"0531\", \"detail\": \"vendor_ref V299 is not in Vista and not defined in the batch\"},\n    {\"record_id\": \"TC-6003\", \"code\": \"0530\", \"detail\": \"employee_ref E199 is not in Vista and not defined in the batch\"},\n    \"...\"\n  ],\n  \"blocked\": {\n    \"APP-3002\": [\"API-2004\", \"SC-1004\"]\n  },\n  \"sync_plan\": [\"PV-01\", \"PV-02\", \"PV-03\", \"EMP-01\", \"...\"],\n  \"unplanned\": [],\n  \"candidates_for_review\": [\n    {\"record_id\": \"API-2002\", \"code\": \"ADV-JOB\", \"trigger\": \"4-digit number(s) in description: 2052\"},\n    \"...\"\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "POST /preflight/run – rules only (no key)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/preflight/run",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "run"]
+            },
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seed\": 7,\n  \"arrival\": \"export\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "description": "Runs both pipelines and returns a summary. Without X-Anthropic-Key the Claude stage is skipped and Pipeline B runs its rule stage only."
+          },
+          "response": [
+            {
+              "name": "200 OK – rules only",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"seed\": 7,\n  \"arrival\": \"export\",\n  \"total_records\": 46,\n  \"ground_truth_issues\": 24,\n  \"naive_rounds\": 4,\n  \"naive_error_messages\": 42,\n  \"planned_rounds\": 1,\n  \"planned_error_messages\": 0,\n  \"pipeline_b_precision\": 0.7742,\n  \"pipeline_b_recall\": 1.0,\n  \"pipeline_b_fpr\": 0.2083,\n  \"claude_status\": \"not run\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "POST /preflight/run – with Claude review",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/preflight/run",
+              "host": ["{{base_url}}"],
+              "path": ["preflight", "run"]
+            },
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-Anthropic-Key", "value": "{{anthropic_key}}", "description": "Set the anthropic_key collection variable to activate this stage"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seed\": 7,\n  \"arrival\": \"export\",\n  \"model\": \"claude-sonnet-5-5\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "description": "Same as above but with the Claude review stage active. Free-text candidates (ADV-JOB, ADV-AMT) are sent to the model; every answer is verified by the hallucination guard before use.\n\nSet the `anthropic_key` collection variable before running."
+          },
+          "response": [
+            {
+              "name": "200 OK – with Claude",
+              "status": "OK",
+              "code": 200,
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"seed\": 7,\n  \"arrival\": \"export\",\n  \"total_records\": 46,\n  \"ground_truth_issues\": 24,\n  \"naive_rounds\": 4,\n  \"naive_error_messages\": 42,\n  \"planned_rounds\": 1,\n  \"planned_error_messages\": 0,\n  \"pipeline_b_precision\": 0.7742,\n  \"pipeline_b_recall\": 1.0,\n  \"pipeline_b_fpr\": 0.2083,\n  \"claude_status\": \"completed\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

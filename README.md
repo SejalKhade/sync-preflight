@@ -53,12 +53,30 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m pytest -q                # 44 tests should pass
-streamlit run app.py
+streamlit run app.py               # dashboard at http://localhost:8501
+uvicorn api:app --reload           # REST API at http://localhost:8000
 ```
 
-Paste your Anthropic API key in the sidebar to run the Claude review stage. The
-key is held in memory for the session only. Without a key, Pipeline B runs its
-rule stage and the hallucination audit tab stays empty.
+Paste your Anthropic API key in the sidebar (dashboard) or the `X-Anthropic-Key`
+header (API) to run the Claude review stage. Without a key, Pipeline B runs its
+rule stage only.
+
+## REST API and Postman collection
+
+`api.py` exposes the same pipeline as the dashboard over HTTP:
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/health` | GET | Health check |
+| `/preflight/catalog` | GET | All 13 error checks with codes and source URLs |
+| `/preflight/batch` | GET | The 46 simulated records and Vista state |
+| `/preflight/issues` | GET | Rule-stage issues, blocked records, sync plan |
+| `/preflight/run` | POST | Full pipeline run; returns precision, recall, rounds |
+
+The Postman collection is at `postman/sync-preflight.postman_collection.json`.
+Import it into Postman, set the `base_url` variable to `http://localhost:8000`,
+and optionally set `anthropic_key` to activate the Claude review stage on
+`POST /preflight/run`.
 
 ## What the prototype covers
 

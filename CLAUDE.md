@@ -15,6 +15,7 @@ It is not affiliated with Agave.
 ```bash
 pip install -r requirements.txt   # install
 streamlit run app.py              # dashboard at http://localhost:8501
+uvicorn api:app --reload          # REST API at http://localhost:8000
 python -m pytest -q               # tests (must pass before any commit)
 ```
 
@@ -26,6 +27,9 @@ TEST_PLAN.md                   readable test plan; mirrors tests/test_plan_cases
 INTEGRATION_NOTES.md           Procore-Vista behavior reference, with sources
 CUSTOMER_FEEDBACK.md           public signals, hypotheses, synthesis plan
 app.py                         Streamlit dashboard (presentation only, no logic)
+api.py                         FastAPI REST wrapper around the same pipeline
+postman/
+  sync-preflight.postman_collection.json   importable Postman collection (5 requests)
 preflight/
   error_catalog.py             every check: code, message, origin, source URL
   data_generator.py            simulated batch, Vista state, ground truth
